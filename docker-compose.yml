@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Web 服务器 (Nginx)
+  web:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./www:/var/www/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+
+  # PHP 处理引擎 (PHP 7.4)
+  php:
+    image: php:7.4-fpm
+    volumes:
+      - ./www:/var/www/html
+    # 启动时自动安装 MySQL 扩展
+    command: >
+      sh -c "docker-php-ext-install pdo_mysql mysqli && php-fpm"
+
+  # 数据库 (MySQL 5.7)
+  db:
+    image: mysql:5.7
+    platform: linux/amd64  # <--- 关键！加上这一行
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: video_player_db
+      MYSQL_USER: dev_user
+      MYSQL_PASSWORD: dev_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
